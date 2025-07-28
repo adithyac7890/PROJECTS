@@ -1,0 +1,49 @@
+<div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+  <div class="bg-white p-6 rounded-2xl shadow">
+    <h2 class="text-2xl font-bold mb-2 text-red-700">📍 Drop Your SOS Pin</h2>
+    <p class="text-gray-600">We’ll detect your current location and mark it on the map. Then submit your SOS with one click.</p>
+    <div id="map" class="w-full h-96 rounded-xl mt-4 border border-gray-300"></div>
+
+    <form id="sos-form" action="/sos_reports" method="post" class="mt-6 space-y-4">
+      <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+      <input type="hidden" id="latitude" name="sos_report[latitude]">
+      <input type="hidden" id="longitude" name="sos_report[longitude]">
+      <input type="hidden" name="sos_report[status]" value="unresolved">
+      <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+        🚨 Send SOS
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl shadow">
+    <h2 class="text-2xl font-bold mb-4 text-blue-700">🌦️ Current Weather in Bangalore</h2>
+    <%= render partial: "shared/weather_table", locals: { weather: @weather_data } %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition((position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      document.getElementById("latitude").value = lat;
+      document.getElementById("longitude").value = lng;
+
+      const map = L.map("map").setView([lat, lng], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      const marker = L.marker([lat, lng]).addTo(map);
+      marker.bindPopup("You are here").openPopup();
+    }, () => {
+      alert("Unable to retrieve your location");
+    });
+  });
+</script>

@@ -1,0 +1,9 @@
+<h2 class="text-xl font-bold mb-4">📊 SOS Dashboard</h2>
+
+<div class="bg-white shadow p-4 rounded mb-4">
+  <p><strong>Resolved Reports:</strong> <%= @resolved_ratio %> %</p>
+</div>
+
+<div class="bg-white shadow p-4 rounded">
+  <%= line_chart @reports_per_day, xtitle: "Date", ytitle: "SOS Reports" %>
+</div>

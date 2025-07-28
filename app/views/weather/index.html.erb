@@ -1,0 +1,36 @@
+<% if @weather_data %>
+  <div class="min-h-[400px] rounded shadow-lg p-6 text-white" style="background-image: url('<%= asset_path @background_image %>'); background-size: cover; background-position: center;">
+    <h1 class="text-3xl font-bold mb-2 text-center"><%= @alert %></h1>
+
+    <div class="max-w-xl mx-auto bg-black/50 rounded p-4 mt-6">
+      <table class="w-full text-left text-white">
+        <thead>
+          <tr>
+            <th class="p-2 border-b border-gray-300">Temperature</th>
+            <th class="p-2 border-b border-gray-300">Humidity</th>
+            <th class="p-2 border-b border-gray-300">Condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="p-2 border-b border-gray-500"><%= @weather_data[:temp] %> °C</td>
+            <td class="p-2 border-b border-gray-500"><%= @weather_data[:humidity] %> %</td>
+            <td class="p-2 border-b border-gray-500"><%= @weather_data[:description].capitalize %></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <% if @alert.include?("Red Alert") %>
+        <div class="mt-4 p-3 bg-red-700 text-white text-center font-semibold rounded shadow">
+          🚨 <%= @alert %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="text-center mt-6">
+    <%= link_to "🗺️ View SOS Danger Zones Map", weather_map_path, class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded shadow" %>
+  </div>
+<% else %>
+  <p class="text-center text-gray-600 mt-10">⚠️ Could not fetch weather data at the moment.</p>
+<% end %>

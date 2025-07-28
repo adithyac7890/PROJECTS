@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Community SOS</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <!-- ✅ Tailwind (compiled build) -->
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+
+    <!-- 🗺️ Leaflet Map Assets -->
+    <%= stylesheet_link_tag "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", media: "all", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", "data-turbo-track": "reload" %>
+
+    <%= javascript_include_tag "chartkick", "Chart.bundle", defer: true %>
+  </head>
+
+  <body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+    <header class="text-center p-4 bg-blue-600 text-white text-3xl font-bold shadow-md">
+      🚨 Community SOS System
+    </header>
+
+    <main class="p-4 max-w-5xl mx-auto">
+      <%= yield %>
+    </main>
+  </body>
+</html>

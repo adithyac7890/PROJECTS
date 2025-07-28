@@ -1,0 +1,88 @@
+<div class="bg-white p-4 rounded shadow mb-4 text-center text-lg font-semibold text-blue-800">
+  🛰️ Click anywhere on the map to report an SOS emergency. Your current location will show a live weather update.
+</div>
+
+<div id="map" class="rounded shadow" style="height: 90vh;"></div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const map = L.map('map').setView([12.9716, 77.5946], 13); // Default to Bangalore
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 🧭 Get user location and show live weather
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const userLat = pos.coords.latitude;
+        const userLng = pos.coords.longitude;
+        map.setView([userLat, userLng], 14);
+
+        // Add marker
+        const userMarker = L.marker([userLat, userLng]).addTo(map);
+
+        // Get live weather
+        fetch(`/weather?lat=${userLat}&lon=${userLng}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.error) {
+              console.error("Weather error:", data.error);
+              return;
+            }
+
+            const weatherText = `🌡️ Temp: ${data.temp}°C<br>💧 Humidity: ${data.humidity}%<br>${data.description}`;
+            userMarker.bindPopup(`<b>📍 Your Location</b><br>${weatherText}`).openPopup();
+          })
+          .catch(err => console.error("Fetch error:", err));
+      }, (err) => {
+        alert("⚠️ Location access denied. Weather info won't be available.");
+        console.error("Geolocation error:", err);
+      });
+    } else {
+      alert("⚠️ Geolocation not supported by this browser.");
+    }
+
+    // 🚨 Load saved SOS markers
+    fetch('/sos_reports')
+      .then(res => res.json())
+      .then(data => {
+        data.forEach(report => {
+          const marker = L.marker([report.latitude, report.longitude])
+            .addTo(map)
+            .bindPopup(`<b>🚨 SOS Reported</b><br>Status: ${report.status}`);
+        });
+      });
+
+    // 📌 Click to drop new SOS pin
+    map.on('click', function (e) {
+      const { lat, lng } = e.latlng;
+      const status = prompt("Enter SOS status (e.g. 'flood', 'injured', 'fire'):");
+      if (!status) return;
+
+      fetch("/sos_reports", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": document.querySelector("meta[name='csrf-token']").content
+        },
+        body: JSON.stringify({
+          sos_report: {
+            latitude: lat,
+            longitude: lng,
+            status: status
+          }
+        })
+      }).then(res => {
+        if (res.ok) {
+          L.marker([lat, lng])
+            .addTo(map)
+            .bindPopup(`<b>🚨 New SOS</b><br>Status: ${status}`)
+            .openPopup();
+        } else {
+          alert("❌ Failed to save SOS report.");
+        }
+      });
+    });
+  });
+</script>
