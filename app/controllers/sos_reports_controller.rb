@@ -1,8 +1,8 @@
 class SosReportsController < ApplicationController
-  before_action :set_sos_report, only: [:show, :edit, :update, :destroy]
+  before_action :set_sos_report, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @sos_reports = SosReport.where(status: 'active').order(created_at: :desc)
+    @sos_reports = SosReport.where(status: "active").order(created_at: :desc)
   end
 
   def show
