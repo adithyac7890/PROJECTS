@@ -1,0 +1,39 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: localhost
+
+development:
+  <<: *default
+  database: community_sos_development
+  username: adithya
+  password: "1234"
+
+test:
+  <<: *default
+  database: community_sos_test
+  username: adithya
+  password: "1234"
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: community_sos_production
+    username: community_sos
+    password: <%= ENV["COMMUNITY_SOS_DATABASE_PASSWORD"] %>
+
+  cache:
+    <<: *primary_production
+    database: community_sos_production_cache
+    migrations_paths: db/cache_migrate
+
+  queue:
+    <<: *primary_production
+    database: community_sos_production_queue
+    migrations_paths: db/queue_migrate
+
+  cable:
+    <<: *primary_production
+    database: community_sos_production_cable
+    migrations_paths: db/cable_migrate
